@@ -56,8 +56,8 @@ export default function AudioOverviewView({
   // Collapsible Transcript State
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
 
-  const podcastFormat = data.podcastType || metadata.podcastType;
-  const mood = data.mood || metadata.mood;
+  const audioFormat = data.audioFormat || metadata.audioFormat;
+  const audioMood = data.audioMood || metadata.audioMood;
   const targetMinutes = data.durationMinutesEstimate || metadata.targetMinutes || metadata.durationMinutesEstimate || 5;
 
   const isAudioProcessing = audioStatus === 'processing' || audioStatus === 'pending';
@@ -193,23 +193,23 @@ export default function AudioOverviewView({
               </span>
             )}
 
-            {podcastFormat && (
+            {audioFormat && (
               <span
                 className="inline-flex items-center gap-1 text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-bold"
                 style={mono}
               >
                 <Radio className="w-3 h-3" />
-                <span className="truncate max-w-[150px] sm:max-w-[200px]">{podcastFormat}</span>
+                <span className="truncate max-w-[150px] sm:max-w-[200px]">{audioFormat}</span>
               </span>
             )}
 
-            {mood && (
+            {audioMood && (
               <span
                 className="inline-flex items-center gap-1 text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold"
                 style={mono}
               >
                 <Sparkles className="w-3 h-3" />
-                <span className="truncate max-w-[150px] sm:max-w-[200px]">{mood}</span>
+                <span className="truncate max-w-[150px] sm:max-w-[200px]">{audioMood}</span>
               </span>
             )}
           </div>
@@ -423,9 +423,8 @@ export default function AudioOverviewView({
           <div className="flex items-center space-x-1.5 text-xs font-semibold text-[#5C6169] group-hover:text-[#14171A] transition-colors shrink-0">
             <span className="text-[11px] hidden sm:inline">{isTranscriptOpen ? 'Hide Transcript' : 'Show Transcript'}</span>
             <ChevronDown
-              className={`w-4 h-4 text-[#5C6169] group-hover:text-[#1F7A5C] transition-transform duration-200 ${
-                isTranscriptOpen ? 'rotate-180 text-[#1F7A5C]' : ''
-              }`}
+              className={`w-4 h-4 text-[#5C6169] group-hover:text-[#1F7A5C] transition-transform duration-200 ${isTranscriptOpen ? 'rotate-180 text-[#1F7A5C]' : ''
+                }`}
             />
           </div>
         </button>
@@ -443,19 +442,17 @@ export default function AudioOverviewView({
               return (
                 <div
                   key={tIdx}
-                  className={`p-3.5 sm:p-4.5 transition-colors duration-150 space-y-1.5 ${
-                    isHost1 ? 'bg-white hover:bg-[#FAFBF9]' : 'bg-[#FAFAFA]/70 hover:bg-[#F5F6F4]'
-                  }`}
+                  className={`p-3.5 sm:p-4.5 transition-colors duration-150 space-y-1.5 ${isHost1 ? 'bg-white hover:bg-[#FAFBF9]' : 'bg-[#FAFAFA]/70 hover:bg-[#F5F6F4]'
+                    }`}
                 >
                   {/* Turn Header */}
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
                       <div
-                        className={`w-5 h-5 rounded-full flex items-center justify-center font-mono font-bold text-[10px] shadow-2xs ${
-                          isHost1
+                        className={`w-5 h-5 rounded-full flex items-center justify-center font-mono font-bold text-[10px] shadow-2xs ${isHost1
                             ? 'bg-rose-100 text-rose-800 border border-rose-300'
                             : 'bg-blue-100 text-blue-800 border border-blue-300'
-                        }`}
+                          }`}
                         style={mono}
                       >
                         {isHost1 ? '1' : '2'}

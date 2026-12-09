@@ -19,7 +19,12 @@ export interface StudioCanvasProps {
   selectedFeature?: StudioArtifactType;
   activeArtifact: StudioArtifact | null;
   onSelectArtifact: (artifact: StudioArtifact | null) => void;
-  onOpenCreateModal: (type: StudioArtifactType, sourceId?: string) => void;
+  onOpenCreateModal: (
+    type: StudioArtifactType,
+    sourceId?: string,
+    artifact?: StudioArtifact
+  ) => void;
+  isReadOnly?: boolean;
 }
 
 const FEATURE_CONFIG: Record<StudioArtifactType, FeatureConfig> = {
@@ -83,11 +88,13 @@ export default function StudioCanvas({
   activeArtifact,
   onSelectArtifact,
   onOpenCreateModal,
+  isReadOnly = false,
 }: StudioCanvasProps) {
   const { mutate: deleteArtifact, isPending: isDeleting } = useDeleteStudioArtifact();
 
   const handleDelete = (artifactId: string, e: React.MouseEvent) => {
     e.stopPropagation();
+    if (isReadOnly) return;
     if (!confirm('Are you sure you want to delete this artifact?')) return;
     deleteArtifact(artifactId, {
       onSuccess: () => {
@@ -112,8 +119,11 @@ export default function StudioCanvas({
         featureMeta={meta}
         isDeleting={isDeleting}
         onBack={() => onSelectArtifact(null)}
-        onRegenerate={(type, sourceId) => onOpenCreateModal(type, sourceId)}
+        onRegenerate={(type, sourceId, artifact) =>
+          onOpenCreateModal(type, sourceId, artifact)
+        }
         onDelete={handleDelete}
+        isReadOnly={isReadOnly}
       />
     );
   }
@@ -132,6 +142,7 @@ export default function StudioCanvas({
         count={featureArtifacts.length}
         selectedFeature={selectedFeature}
         onOpenCreateModal={onOpenCreateModal}
+        isReadOnly={isReadOnly}
       />
 
       {/* Generated Artifacts Grid / Empty State */}
@@ -145,6 +156,7 @@ export default function StudioCanvas({
         onSelectArtifact={onSelectArtifact}
         onDeleteArtifact={handleDelete}
         onOpenCreateModal={onOpenCreateModal}
+        isReadOnly={isReadOnly}
       />
     </main>
   );

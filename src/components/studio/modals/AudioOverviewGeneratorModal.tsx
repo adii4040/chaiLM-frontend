@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceSourceItem } from '../../../modules/workspace/dto/workspaceDto';
+import type { StudioArtifact } from '../../../modules/studio/dto/studioDto';
 import { useGenerateAudioOverview } from '../../../modules/studio/mutation';
 import { QUERY_KEY_WORKSPACE_DATA } from '../../../modules/workspace/constants';
 
@@ -20,6 +21,7 @@ export interface AudioOverviewGeneratorModalProps {
   workspaceId: string;
   sources: WorkspaceSourceItem[];
   defaultSourceId?: string;
+  existingArtifact?: StudioArtifact;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (artifact: any) => void;
@@ -47,16 +49,20 @@ export function AudioOverviewGeneratorModal({
   workspaceId,
   sources,
   defaultSourceId,
+  existingArtifact,
   isOpen,
   onClose,
   onSuccess,
 }: AudioOverviewGeneratorModalProps) {
+  const regenArtifact = existingArtifact?.type === 'audio_overview' ? existingArtifact : undefined;
+  const regenArtifactId = regenArtifact ? regenArtifact.artifactId || (regenArtifact as any)._id : undefined;
+
   const queryClient = useQueryClient();
   const [selectedSourceId, setSelectedSourceId] = useState<string>(
     defaultSourceId || sources[0]?.sourceId || ''
   );
   const [audioLength, setAudioLength] = useState<number>(5);
-  const [podcastType, setPodcastType] = useState('Educational and informative');
+  const [audioFormat, setAudioFormat] = useState('Educational and informative');
   const [audioMood, setAudioMood] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [processingNotice, setProcessingNotice] = useState<string | null>(null);
@@ -67,13 +73,22 @@ export function AudioOverviewGeneratorModal({
     if (isOpen) {
       if (defaultSourceId) setSelectedSourceId(defaultSourceId);
       else if (sources[0]?.sourceId) setSelectedSourceId(sources[0].sourceId);
-      setPodcastType('Educational and informative');
-      setAudioMood('');
-      setAudioLength(5);
+      const prevFormat =
+        regenArtifact?.metadata?.audioFormat ||
+        regenArtifact?.data?.audioFormat;
+      const prevMood =
+        regenArtifact?.metadata?.audioMood ||
+        regenArtifact?.data?.audioMood;
+      const prevLength = Number(
+        regenArtifact?.metadata?.targetMinutes || regenArtifact?.data?.durationMinutesEstimate
+      );
+      setAudioFormat(prevFormat || 'Educational and informative');
+      setAudioMood(prevMood || '');
+      setAudioLength(prevLength === 3 ? 3 : 5);
       setIsDropdownOpen(false);
       setProcessingNotice(null);
     }
-  }, [isOpen, defaultSourceId, sources]);
+  }, [isOpen, defaultSourceId, regenArtifact, sources]);
 
   // Click outside listener for custom source dropdown
   useEffect(() => {
@@ -103,10 +118,12 @@ export function AudioOverviewGeneratorModal({
       {
         workspaceId,
         sourceId: selectedSourceId || undefined,
+        artifactId: regenArtifactId,
+        title: regenArtifact?.title || undefined,
         options: {
           length: audioLength,
-          podcastType: podcastType.trim() || undefined,
-          mood: audioMood.trim() || undefined,
+          audioFormat: audioFormat.trim() || undefined,
+          audioMood: audioMood.trim() || undefined,
         },
       },
       {
@@ -141,7 +158,7 @@ export function AudioOverviewGeneratorModal({
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-6 animate-in fade-in duration-200">
       <div className="bg-white rounded-2xl sm:rounded-[28px] max-w-[560px] w-full p-4 sm:p-8 space-y-4 sm:space-y-6 shadow-2xl relative overflow-hidden flex flex-col max-h-[92vh] border border-gray-100">
-        
+
         {/* Header */}
         <div className="flex justify-between items-start shrink-0">
           <div className="flex items-start space-x-3 sm:space-x-3.5">
@@ -171,7 +188,7 @@ export function AudioOverviewGeneratorModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-5 overflow-y-auto pr-1">
-          
+
           {/* 1. Custom Knowledge Source Dropdown */}
           <div className="space-y-1.5" ref={dropdownRef}>
             <div className="flex items-center justify-between text-xs sm:text-sm">
@@ -183,12 +200,12 @@ export function AudioOverviewGeneratorModal({
               {/* Trigger Button */}
               <button
                 type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className={`w-full flex items-center justify-between bg-white border rounded-2xl px-3.5 py-3 transition text-left cursor-pointer shadow-2xs ${
-                  isDropdownOpen
+                disabled={isPending}
+                onClick={() => !isPending && setIsDropdownOpen(!isDropdownOpen)}
+                className={`w-full flex items-center justify-between bg-white border rounded-2xl px-3.5 py-3 transition text-left cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed ${isDropdownOpen && !isPending
                     ? 'border-rose-500 ring-2 ring-rose-100'
                     : 'border-gray-200 hover:border-gray-300'
-                }`}
+                  }`}
               >
                 <div className="flex items-center space-x-2.5 min-w-0 pr-2">
                   <div className="shrink-0">
@@ -200,9 +217,8 @@ export function AudioOverviewGeneratorModal({
                 </div>
 
                 <ChevronDown
-                  className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${
-                    isDropdownOpen ? 'rotate-180 text-rose-600' : ''
-                  }`}
+                  className={`w-4 h-4 text-gray-400 shrink-0 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180 text-rose-600' : ''
+                    }`}
                 />
               </button>
 
@@ -219,11 +235,10 @@ export function AudioOverviewGeneratorModal({
                           setSelectedSourceId(s.sourceId);
                           setIsDropdownOpen(false);
                         }}
-                        className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left transition cursor-pointer text-xs sm:text-sm ${
-                          isSelected
+                        className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left transition cursor-pointer text-xs sm:text-sm ${isSelected
                             ? 'bg-rose-50 text-rose-900 font-semibold'
                             : 'text-gray-700 hover:bg-gray-50'
-                        }`}
+                          }`}
                       >
                         <div className="flex items-center space-x-2.5 min-w-0 pr-2">
                           <div className="shrink-0">{getSourceIcon(s.sourceType)}</div>
@@ -258,20 +273,19 @@ export function AudioOverviewGeneratorModal({
                   <button
                     key={opt.length}
                     type="button"
+                    disabled={isPending}
                     onClick={() => setAudioLength(opt.length)}
-                    className={`p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all relative flex flex-col justify-between cursor-pointer ${
-                      isActive
+                    className={`p-3 sm:p-3.5 rounded-xl sm:rounded-2xl border text-left transition-all relative flex flex-col justify-between cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${isActive
                         ? 'border-2 border-rose-600 bg-white shadow-xs'
                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50'
-                    }`}
+                      }`}
                   >
                     {isActive && (
                       <div className="w-1.5 h-1.5 rounded-full bg-rose-600 absolute top-3 sm:top-3.5 right-3 sm:right-3.5" />
                     )}
                     <span
-                      className={`text-xs sm:text-sm font-semibold ${
-                        isActive ? 'text-rose-600' : 'text-gray-900'
-                      }`}
+                      className={`text-xs sm:text-sm font-semibold ${isActive ? 'text-rose-600' : 'text-gray-900'
+                        }`}
                     >
                       {opt.label}
                     </span>
@@ -296,17 +310,17 @@ export function AudioOverviewGeneratorModal({
 
             <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {FORMAT_PRESETS.map((preset) => {
-                const isSelected = podcastType.toLowerCase() === preset.toLowerCase();
+                const isSelected = audioFormat.toLowerCase() === preset.toLowerCase();
                 return (
                   <button
                     key={preset}
                     type="button"
-                    onClick={() => setPodcastType(preset)}
-                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs transition cursor-pointer border ${
-                      isSelected
+                    disabled={isPending}
+                    onClick={() => setAudioFormat(preset)}
+                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs transition cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${isSelected
                         ? 'bg-rose-50 border-rose-200 text-rose-700 font-medium'
                         : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'
-                    }`}
+                      }`}
                   >
                     {preset}
                   </button>
@@ -317,8 +331,8 @@ export function AudioOverviewGeneratorModal({
             <input
               type="text"
               placeholder="e.g. Educational and informative"
-              value={podcastType}
-              onChange={(e) => setPodcastType(e.target.value)}
+              value={audioFormat}
+              onChange={(e) => setAudioFormat(e.target.value)}
               className="w-full bg-white border border-gray-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-gray-800 placeholder:text-gray-400 transition"
             />
           </div>
@@ -337,12 +351,12 @@ export function AudioOverviewGeneratorModal({
                   <button
                     key={mood}
                     type="button"
+                    disabled={isPending}
                     onClick={() => setAudioMood(mood)}
-                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs transition cursor-pointer border ${
-                      isSelected
+                    className={`px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl text-[11px] sm:text-xs transition cursor-pointer border disabled:opacity-50 disabled:cursor-not-allowed ${isSelected
                         ? 'bg-rose-50 border-rose-200 text-rose-700 font-medium'
                         : 'bg-gray-50 hover:bg-gray-100 border-gray-200 text-gray-700'
-                    }`}
+                      }`}
                   >
                     {mood}
                   </button>

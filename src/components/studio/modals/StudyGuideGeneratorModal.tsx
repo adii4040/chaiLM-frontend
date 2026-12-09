@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BookOpen, Loader2, X, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceSourceItem } from '../../../modules/workspace/dto/workspaceDto';
+import type { StudioArtifact } from '../../../modules/studio/dto/studioDto';
 import { useGenerateStudyGuide } from '../../../modules/studio/mutation';
 import { QUERY_KEY_WORKSPACE_DATA } from '../../../modules/workspace/constants';
 import { SourceDropdown } from './SourceDropdown';
@@ -10,6 +11,7 @@ export interface StudyGuideGeneratorModalProps {
   workspaceId: string;
   sources: WorkspaceSourceItem[];
   defaultSourceId?: string;
+  existingArtifact?: StudioArtifact;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (artifact: any) => void;
@@ -19,10 +21,13 @@ export function StudyGuideGeneratorModal({
   workspaceId,
   sources,
   defaultSourceId,
+  existingArtifact,
   isOpen,
   onClose,
   onSuccess,
 }: StudyGuideGeneratorModalProps) {
+  const regenArtifact = existingArtifact?.type === 'study_guide' ? existingArtifact : undefined;
+  const regenArtifactId = regenArtifact ? regenArtifact.artifactId || (regenArtifact as any)._id : undefined;
   const queryClient = useQueryClient();
   const [selectedSourceId, setSelectedSourceId] = useState<string>(
     defaultSourceId || sources[0]?.sourceId || ''
@@ -35,11 +40,11 @@ export function StudyGuideGeneratorModal({
     if (isOpen) {
       if (defaultSourceId) setSelectedSourceId(defaultSourceId);
       else if (sources[0]?.sourceId) setSelectedSourceId(sources[0].sourceId);
-      setCustomTitle('');
-      setUserPrompt('');
+      setCustomTitle(regenArtifact?.title || '');
+      setUserPrompt(regenArtifact?.customPrompt || '');
       setProcessingNotice(null);
     }
-  }, [isOpen, defaultSourceId, sources]);
+  }, [isOpen, defaultSourceId, regenArtifact, sources]);
 
   const { mutate: generateStudyGuide, isPending, error } = useGenerateStudyGuide();
 
@@ -54,6 +59,7 @@ export function StudyGuideGeneratorModal({
       {
         workspaceId,
         sourceId: selectedSourceId || undefined,
+        artifactId: regenArtifactId,
         userPrompt: userPrompt.trim() || undefined,
         title: customTitle.trim() || undefined,
       },
@@ -119,6 +125,7 @@ export function StudyGuideGeneratorModal({
             selectedSourceId={selectedSourceId}
             onSelect={setSelectedSourceId}
             accentColor="blue"
+            disabled={isPending}
           />
 
           {/* User Custom Focus */}

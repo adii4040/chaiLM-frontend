@@ -63,6 +63,7 @@ export default function WorkspacePage() {
   const [showStudioModal, setShowStudioModal] = useState(false);
   const [studioModalType, setStudioModalType] = useState<StudioArtifactType>('study_guide');
   const [studioModalSourceId, setStudioModalSourceId] = useState<string | undefined>(undefined);
+  const [studioModalArtifact, setStudioModalArtifact] = useState<StudioArtifact | undefined>(undefined);
 
   // Selected Sources for RAG Query payload (strictly sourceIds)
   const [selectedSourceIds, setSelectedSourceIds] = useState<string[]>([]);
@@ -179,6 +180,7 @@ export default function WorkspacePage() {
   };
 
   const handleSendQuery = (userQueryText: string) => {
+    if (isSampleWorkspace) return;
     const userMsgId = `user-${Date.now()}`;
     const nowTime = new Date().toLocaleTimeString();
 
@@ -258,21 +260,28 @@ export default function WorkspacePage() {
     }
   };
 
-  const handleOpenStudioModal = (type?: StudioArtifactType, sourceId?: string) => {
+  const handleOpenStudioModal = (
+    type?: StudioArtifactType,
+    sourceId?: string,
+    artifact?: StudioArtifact
+  ) => {
+    if (isSampleWorkspace) return;
     if (type) setStudioModalType(type);
     else setStudioModalType(selectedStudioFeature);
-    if (sourceId) setStudioModalSourceId(sourceId);
-    else setStudioModalSourceId(undefined);
+    setStudioModalSourceId(sourceId);
+    setStudioModalArtifact(artifact);
     setShowStudioModal(true);
   };
 
   const handleArtifactCreated = (newArtifact: StudioArtifact) => {
+    setActiveArtifact(newArtifact);
     refetchArtifacts();
     const artId = newArtifact.artifactId || (newArtifact as any)._id;
     navigate(`/workspace/${workspaceId}/studio/${newArtifact.type}/${artId}`);
   };
 
   const workspaceTitle = workspaceDataRes?.data?.title || 'Untitled Workspace';
+  const isSampleWorkspace = Boolean(workspaceDataRes?.data?.isSample);
   const activeCount = selectedSourceIds.length > 0 ? selectedSourceIds.length : sources.length;
 
   const { data: userData } = useCurrentUser();
@@ -391,15 +400,17 @@ export default function WorkspacePage() {
               </span>
             </div>
 
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="h-8 w-8 sm:w-auto sm:h-auto sm:px-3.5 sm:py-1.5 rounded-full text-xs font-semibold text-white shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
-              style={{ background: colors.verified }}
-              title="Add Knowledge Source"
-            >
-              <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Add Source</span>
-            </button>
+            {!isSampleWorkspace && (
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="h-8 w-8 sm:w-auto sm:h-auto sm:px-3.5 sm:py-1.5 rounded-full text-xs font-semibold text-white shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+                style={{ background: colors.verified }}
+                title="Add Knowledge Source"
+              >
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Add Source</span>
+              </button>
+            )}
 
             {/* Toggle Right Preview Sidebar */}
             <button
@@ -497,6 +508,37 @@ export default function WorkspacePage() {
           </div>
         </header>
 
+        {isSampleWorkspace && (
+          <div
+            className="px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs shrink-0"
+            style={{
+              background: colors.verifiedSoft,
+              borderBottom: `1px solid ${colors.verifiedBorder}`,
+              color: colors.verified,
+            }}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <span
+                className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white shrink-0"
+                style={{ ...mono, border: `1px solid ${colors.verifiedBorder}` }}
+              >
+                Sample · Read-Only
+              </span>
+              <span className="truncate font-medium">
+                Explore ChaiLM&apos;s paid-tier workflow. Create your own workspace to upload sources &amp; chat.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/workspaces')}
+              className="text-[11px] font-semibold px-3 py-1 rounded-full bg-white hover:bg-[#FAFBF9] transition shrink-0 cursor-pointer"
+              style={{ border: `1px solid ${colors.verifiedBorder}` }}
+            >
+              Create Workspace
+            </button>
+          </div>
+        )}
+
         {/* WORKSPACE BODY */}
         <div className="flex flex-1 overflow-hidden" style={{ background: colors.paper }}>
           {/* 1. Left Sidebar: Knowledge Sources & Studio Features */}
@@ -519,6 +561,7 @@ export default function WorkspacePage() {
             }}
             isOpen={isLeftSidebarOpen}
             onClose={() => setIsLeftSidebarOpen(false)}
+            isReadOnly={isSampleWorkspace}
             onSelectSourceMedia={(src) => {
               setActiveMedia({
                 sourceType: src.sourceType,
@@ -544,7 +587,8 @@ export default function WorkspacePage() {
               isQuerying={isQuerying}
               onSendQuery={handleSendQuery}
               onMediaClick={handleMediaClick}
-              onOpenAddSource={() => setShowAddModal(true)}
+              onOpenAddSource={isSampleWorkspace ? undefined : () => setShowAddModal(true)}
+              isReadOnly={isSampleWorkspace}
             />
           ) : (
             <StudioCanvas
@@ -556,6 +600,7 @@ export default function WorkspacePage() {
               activeArtifact={activeArtifact}
               onSelectArtifact={handleSelectArtifact}
               onOpenCreateModal={handleOpenStudioModal}
+              isReadOnly={isSampleWorkspace}
             />
           )}
 
@@ -572,23 +617,31 @@ export default function WorkspacePage() {
       </div>
 
       {/* TOP-LEVEL INGEST KNOWLEDGE SOURCE MODAL (BLURS FULL PAGE BEHIND IT) */}
-      <AddSourceModal
-        workspaceId={workspaceId}
-        isOpen={showAddModal}
-        onClose={() => setShowAddModal(false)}
-        onSuccess={handleIndexingSuccess}
-      />
+      {!isSampleWorkspace && (
+        <AddSourceModal
+          workspaceId={workspaceId}
+          isOpen={showAddModal}
+          onClose={() => setShowAddModal(false)}
+          onSuccess={handleIndexingSuccess}
+        />
+      )}
 
       {/* TOP-LEVEL STUDIO GENERATOR MODAL */}
-      <StudioGeneratorModal
-        workspaceId={workspaceId}
-        sources={sources}
-        artifactType={studioModalType}
-        defaultSourceId={studioModalSourceId}
-        isOpen={showStudioModal}
-        onClose={() => setShowStudioModal(false)}
-        onSuccess={handleArtifactCreated}
-      />
+      {!isSampleWorkspace && (
+        <StudioGeneratorModal
+          workspaceId={workspaceId}
+          sources={sources}
+          artifactType={studioModalType}
+          defaultSourceId={studioModalSourceId}
+          existingArtifact={studioModalArtifact}
+          isOpen={showStudioModal}
+          onClose={() => {
+            setShowStudioModal(false);
+            setStudioModalArtifact(undefined);
+          }}
+          onSuccess={handleArtifactCreated}
+        />
+      )}
     </div>
   );
 }

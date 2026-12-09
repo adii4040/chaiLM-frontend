@@ -15,8 +15,13 @@ export interface ActiveArtifactViewerProps {
   featureMeta: FeatureConfig;
   isDeleting: boolean;
   onBack: () => void;
-  onRegenerate: (type: StudioArtifactType, sourceId?: string) => void;
+  onRegenerate: (
+    type: StudioArtifactType,
+    sourceId?: string,
+    artifact?: StudioArtifact
+  ) => void;
   onDelete: (artifactId: string, e: React.MouseEvent) => void;
+  isReadOnly?: boolean;
 }
 
 export function ActiveArtifactViewer({
@@ -26,6 +31,7 @@ export function ActiveArtifactViewer({
   onBack,
   onRegenerate,
   onDelete,
+  isReadOnly = false,
 }: ActiveArtifactViewerProps) {
   const Icon = featureMeta.icon;
   const typeLabel = featureMeta.label;
@@ -72,26 +78,28 @@ export function ActiveArtifactViewer({
           </div>
         </div>
 
-        <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => onRegenerate(artifact.type, artifact.sourceId)}
-            className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#F5F6F4] border border-[#CBCFC9] text-[11px] sm:text-xs text-[#14171A] font-semibold flex items-center space-x-1 sm:space-x-1.5 transition cursor-pointer shadow-xs"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-[#1F7A5C]" />
-            <span className="hidden sm:inline">Regenerate</span>
-          </button>
+        {!isReadOnly && (
+          <div className="flex items-center space-x-1.5 sm:space-x-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onRegenerate(artifact.type, artifact.sourceId, artifact)}
+              className="px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full bg-white hover:bg-[#F5F6F4] border border-[#CBCFC9] text-[11px] sm:text-xs text-[#14171A] font-semibold flex items-center space-x-1 sm:space-x-1.5 transition cursor-pointer shadow-xs"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-[#1F7A5C]" />
+              <span className="hidden sm:inline">Regenerate</span>
+            </button>
 
-          <button
-            type="button"
-            disabled={isDeleting}
-            onClick={(e) => onDelete(artId, e)}
-            className="p-1.5 sm:p-2 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 transition cursor-pointer disabled:opacity-50"
-            title="Delete Artifact"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
-        </div>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={(e) => onDelete(artId, e)}
+              className="p-1.5 sm:p-2 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 transition cursor-pointer disabled:opacity-50"
+              title="Delete Artifact"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Artifact Content Canvas */}

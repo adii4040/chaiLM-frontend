@@ -23,6 +23,7 @@ export interface ArtifactCardProps {
   isDeleting: boolean;
   onSelect: (artifact: StudioArtifact) => void;
   onDelete: (artifactId: string, e: React.MouseEvent) => void;
+  isReadOnly?: boolean;
 }
 
 export function ArtifactCard({
@@ -32,6 +33,7 @@ export function ArtifactCard({
   isDeleting,
   onSelect,
   onDelete,
+  isReadOnly = false,
 }: ArtifactCardProps) {
   const matchingSource = sources.find((s) => s.sourceId === artifact.sourceId);
   const sourceType = (artifact.metadata?.sourceType || matchingSource?.sourceType || 'document').toLowerCase();
@@ -68,15 +70,17 @@ export function ArtifactCard({
             <span className="text-[#5C6169]">{new Date(artifact.createdAt).toLocaleDateString()}</span>
           </div>
 
-          <button
-            type="button"
-            disabled={isDeleting}
-            onClick={(e) => onDelete(artId, e)}
-            className="p-1.5 text-[#93968F] hover:text-red-600 rounded-lg hover:bg-red-50 transition opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
-            title="Delete Artifact"
-          >
-            <Trash2 className="w-3.5 h-3.5" />
-          </button>
+          {!isReadOnly && (
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={(e) => onDelete(artId, e)}
+              className="p-1.5 text-[#93968F] hover:text-red-600 rounded-lg hover:bg-red-50 transition opacity-100 md:opacity-0 md:group-hover:opacity-100 cursor-pointer"
+              title="Delete Artifact"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="space-y-1">

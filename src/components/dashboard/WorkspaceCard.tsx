@@ -40,24 +40,38 @@ export default function WorkspaceCard({
         boxShadow: '0 4px 18px -6px rgba(20,23,26,0.06)',
       }}
     >
-      {/* Top sliding green indicator line on hover */}
       <div className="absolute top-0 left-0 right-0 h-[3px] bg-[#1F7A5C] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left" />
 
-      {/* Top Card Header */}
       <div className="space-y-1.5">
         <div className="flex items-start justify-between space-x-2">
-          <h3 className="text-sm sm:text-base font-semibold text-[#14171A] group-hover:text-[#1E2A5E] transition-colors line-clamp-1">
-            {session.title}
-          </h3>
+          <div className="flex items-center gap-2 min-w-0">
+            <h3 className="text-sm sm:text-base font-semibold text-[#14171A] group-hover:text-[#1E2A5E] transition-colors line-clamp-1">
+              {session.title}
+            </h3>
+            {session.isSample && (
+              <span
+                className="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0"
+                style={{
+                  ...mono,
+                  background: colors.verifiedSoft,
+                  color: colors.verified,
+                  border: `1px solid ${colors.verifiedBorder}`,
+                }}
+              >
+                Sample · Read-Only
+              </span>
+            )}
+          </div>
 
-          {/* Quick Delete Action */}
-          <button
-            onClick={(e) => onDeleteWorkspace(id, session.title, e)}
-            title="Delete Workspace"
-            className="text-[#93968F] hover:text-red-600 p-1.5 hover:bg-red-50 rounded-lg transition-all opacity-80 sm:opacity-0 group-hover:opacity-100 cursor-pointer shrink-0"
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          {!session.isSample && (
+            <button
+              onClick={(e) => onDeleteWorkspace(id, session.title, e)}
+              title="Delete Workspace"
+              className="text-[#93968F] hover:text-red-600 p-1.5 hover:bg-red-50 rounded-lg transition-all opacity-80 sm:opacity-0 group-hover:opacity-100 cursor-pointer shrink-0"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         <div className="flex items-center space-x-2 text-[10px] text-[#93968F]" style={mono}>
@@ -65,7 +79,6 @@ export default function WorkspaceCard({
         </div>
       </div>
 
-      {/* Sources Summary List */}
       <div className="space-y-2.5 pt-3 border-t" style={{ borderColor: colors.hairline }}>
         <div className="flex items-center justify-between text-xs">
           <span className="text-[#5C6169] font-medium text-[11px] sm:text-xs">Indexed Sources</span>
@@ -113,12 +126,15 @@ export default function WorkspaceCard({
         )}
       </div>
 
-      {/* Card Footer Metadata */}
       <div className="pt-3 border-t flex items-center justify-between text-xs text-[#5C6169] gap-2" style={{ borderColor: colors.hairline }}>
-        <span className="flex items-center space-x-1.5 text-[10px] sm:text-[11px] truncate">
-          <Clock className="w-3 h-3 text-[#93968F] shrink-0" />
-          <span>Updated {formatRelativeTime(session.updatedAt)}</span>
-        </span>
+        {!session.isSample ? (
+          <span className="flex items-center space-x-1.5 text-[10px] sm:text-[11px] truncate">
+            <Clock className="w-3 h-3 text-[#93968F] shrink-0" />
+            <span>Updated {formatRelativeTime(session.updatedAt)}</span>
+          </span>
+        ) : (
+          <span />
+        )}
 
         <span className="text-[#1F7A5C] group-hover:translate-x-1 transition-transform flex items-center space-x-1 font-semibold text-[11px] sm:text-xs shrink-0">
           <span>Open</span>

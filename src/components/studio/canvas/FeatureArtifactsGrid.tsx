@@ -16,6 +16,7 @@ export interface FeatureArtifactsGridProps {
   onSelectArtifact: (artifact: StudioArtifact) => void;
   onDeleteArtifact: (artifactId: string, e: React.MouseEvent) => void;
   onOpenCreateModal: (type: StudioArtifactType) => void;
+  isReadOnly?: boolean;
 }
 
 export function FeatureArtifactsGrid({
@@ -28,6 +29,7 @@ export function FeatureArtifactsGrid({
   onSelectArtifact,
   onDeleteArtifact,
   onOpenCreateModal,
+  isReadOnly = false,
 }: FeatureArtifactsGridProps) {
   return (
     <div className="space-y-4">
@@ -52,6 +54,7 @@ export function FeatureArtifactsGrid({
               isDeleting={isDeleting}
               onSelect={onSelectArtifact}
               onDelete={onDeleteArtifact}
+              isReadOnly={isReadOnly}
             />
           ))}
         </div>

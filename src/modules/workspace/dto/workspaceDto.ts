@@ -36,6 +36,7 @@ export interface HydratedChatMessage {
 export interface WorkspaceData {
   workspaceId: string;
   title: string;
+  isSample?: boolean;
   sources: WorkspaceSourceItem[];
   history: HydratedChatMessage[];
 }
@@ -49,6 +50,7 @@ export interface WorkspaceSummaryItem {
   workspaceId: string;
   sessionId?: string; // Backwards-compatible alias
   title: string;
+  isSample?: boolean;
   sourceCount: number;
   sourcesSummary: WorkspaceSourceItem[];
   createdAt: string;

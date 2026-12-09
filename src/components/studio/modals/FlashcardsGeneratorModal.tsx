@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Layers, Loader2, X, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceSourceItem } from '../../../modules/workspace/dto/workspaceDto';
+import type { StudioArtifact } from '../../../modules/studio/dto/studioDto';
 import { useGenerateFlashcards } from '../../../modules/studio/mutation';
 import { QUERY_KEY_WORKSPACE_DATA } from '../../../modules/workspace/constants';
 import { SourceDropdown } from './SourceDropdown';
@@ -10,6 +11,7 @@ export interface FlashcardsGeneratorModalProps {
   workspaceId: string;
   sources: WorkspaceSourceItem[];
   defaultSourceId?: string;
+  existingArtifact?: StudioArtifact;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (artifact: any) => void;
@@ -21,10 +23,13 @@ export function FlashcardsGeneratorModal({
   workspaceId,
   sources,
   defaultSourceId,
+  existingArtifact,
   isOpen,
   onClose,
   onSuccess,
 }: FlashcardsGeneratorModalProps) {
+  const regenArtifact = existingArtifact?.type === 'flashcards' ? existingArtifact : undefined;
+  const regenArtifactId = regenArtifact ? regenArtifact.artifactId || (regenArtifact as any)._id : undefined;
   const queryClient = useQueryClient();
   const [selectedSourceId, setSelectedSourceId] = useState<string>(
     defaultSourceId || sources[0]?.sourceId || ''
@@ -38,12 +43,13 @@ export function FlashcardsGeneratorModal({
     if (isOpen) {
       if (defaultSourceId) setSelectedSourceId(defaultSourceId);
       else if (sources[0]?.sourceId) setSelectedSourceId(sources[0].sourceId);
-      setCustomTitle('');
-      setUserPrompt('');
-      setCardCount(10);
+      setCustomTitle(regenArtifact?.title || '');
+      setUserPrompt(regenArtifact?.customPrompt || '');
+      const prevCards = Number(regenArtifact?.metadata?.totalCards);
+      setCardCount(prevCards > 0 ? prevCards : 10);
       setProcessingNotice(null);
     }
-  }, [isOpen, defaultSourceId, sources]);
+  }, [isOpen, defaultSourceId, regenArtifact, sources]);
 
   const { mutate: generateFlashcards, isPending, error } = useGenerateFlashcards();
 
@@ -58,6 +64,7 @@ export function FlashcardsGeneratorModal({
       {
         workspaceId,
         sourceId: selectedSourceId || undefined,
+        artifactId: regenArtifactId,
         userPrompt: userPrompt.trim() || undefined,
         title: customTitle.trim() || undefined,
         cardCount,
@@ -124,6 +131,7 @@ export function FlashcardsGeneratorModal({
             selectedSourceId={selectedSourceId}
             onSelect={setSelectedSourceId}
             accentColor="amber"
+            disabled={isPending}
           />
 
           {/* Number of Cards Interactive Selector */}
@@ -142,8 +150,9 @@ export function FlashcardsGeneratorModal({
                   <button
                     key={count}
                     type="button"
+                    disabled={isPending}
                     onClick={() => setCardCount(count)}
-                    className={`py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center ${
+                    className={`py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'bg-amber-50 border-amber-400 text-amber-900 shadow-xs ring-1 ring-amber-200'
                         : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50/60'

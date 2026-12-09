@@ -24,6 +24,7 @@ interface ChatBoxProps {
   onSendQuery: (query: string) => void;
   onMediaClick: (media: ActiveMediaState) => void;
   onOpenAddSource?: () => void;
+  isReadOnly?: boolean;
 }
 
 const LOADING_STAGES = [
@@ -51,6 +52,7 @@ export default function ChatBox({
   onSendQuery,
   onMediaClick,
   onOpenAddSource,
+  isReadOnly = false,
 }: ChatBoxProps) {
   const [inputText, setInputText] = useState('');
   const [loadingStageIdx, setLoadingStageIdx] = useState(0);
@@ -587,6 +589,14 @@ export default function ChatBox({
 
       {/* Input Bar */}
       <div className="p-3 sm:p-6 shrink-0" style={{ background: colors.paper }}>
+        {isReadOnly ? (
+          <div
+            className="max-w-4xl mx-auto bg-white rounded-2xl px-4 py-3 text-center text-xs text-[#5C6169] shadow-xs"
+            style={{ border: `1px solid ${colors.hairlineStrong}` }}
+          >
+            Chat is read-only in this sample workspace. Create your own workspace to ask questions and index sources.
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
           <div
             className="bg-white rounded-2xl sm:rounded-3xl p-2.5 sm:p-3 shadow-md relative overflow-hidden space-y-1.5 sm:space-y-2 transition-all"
@@ -657,6 +667,7 @@ export default function ChatBox({
             </div>
           </div>
         </form>
+        )}
       </div>
     </main>
   );

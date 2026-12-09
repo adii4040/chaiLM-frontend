@@ -7,6 +7,7 @@ export interface SourceDropdownProps {
   selectedSourceId: string;
   onSelect: (sourceId: string) => void;
   accentColor?: 'blue' | 'amber' | 'emerald' | 'purple' | 'rose';
+  disabled?: boolean;
 }
 
 const ACCENT_STYLES = {
@@ -52,6 +53,7 @@ export function SourceDropdown({
   selectedSourceId,
   onSelect,
   accentColor = 'blue',
+  disabled = false,
 }: SourceDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -94,9 +96,10 @@ export function SourceDropdown({
       <div className="relative">
         <button
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className={`w-full flex items-center justify-between bg-white border rounded-2xl px-3.5 py-3 transition text-left cursor-pointer shadow-2xs ${
-            isOpen ? style.borderActive : 'border-gray-200 hover:border-gray-300'
+          disabled={disabled}
+          onClick={() => !disabled && setIsOpen(!isOpen)}
+          className={`w-full flex items-center justify-between bg-white border rounded-2xl px-3.5 py-3 transition text-left cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed ${
+            isOpen && !disabled ? style.borderActive : 'border-gray-200 hover:border-gray-300'
           }`}
         >
           <div className="flex items-center space-x-2.5 min-w-0 pr-2">

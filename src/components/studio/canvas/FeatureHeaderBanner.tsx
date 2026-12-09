@@ -18,6 +18,7 @@ export interface FeatureHeaderBannerProps {
   count: number;
   selectedFeature: StudioArtifactType;
   onOpenCreateModal: (type: StudioArtifactType) => void;
+  isReadOnly?: boolean;
 }
 
 export function FeatureHeaderBanner({
@@ -25,6 +26,7 @@ export function FeatureHeaderBanner({
   count,
   selectedFeature,
   onOpenCreateModal,
+  isReadOnly = false,
 }: FeatureHeaderBannerProps) {
   const FeatureIcon = featureMeta.icon;
 
@@ -62,15 +64,17 @@ export function FeatureHeaderBanner({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => onOpenCreateModal(selectedFeature)}
-        className="w-full sm:w-auto px-4 py-2 sm:py-2.5 rounded-full text-white text-xs font-semibold shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center space-x-1.5 cursor-pointer shrink-0"
-        style={{ background: colors.verified }}
-      >
-        <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        <span>Generate {featureMeta.label}</span>
-      </button>
+      {!isReadOnly && (
+        <button
+          type="button"
+          onClick={() => onOpenCreateModal(selectedFeature)}
+          className="w-full sm:w-auto px-4 py-2 sm:py-2.5 rounded-full text-white text-xs font-semibold shadow-xs hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 flex items-center justify-center space-x-1.5 cursor-pointer shrink-0"
+          style={{ background: colors.verified }}
+        >
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+          <span>Generate {featureMeta.label}</span>
+        </button>
+      )}
     </div>
   );
 }

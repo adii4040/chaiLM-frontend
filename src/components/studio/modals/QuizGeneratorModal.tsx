@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { HelpCircle, Loader2, X, Sparkles } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { WorkspaceSourceItem } from '../../../modules/workspace/dto/workspaceDto';
+import type { StudioArtifact } from '../../../modules/studio/dto/studioDto';
 import { useGenerateQuiz } from '../../../modules/studio/mutation';
 import { QUERY_KEY_WORKSPACE_DATA } from '../../../modules/workspace/constants';
 import { SourceDropdown } from './SourceDropdown';
@@ -10,6 +11,7 @@ export interface QuizGeneratorModalProps {
   workspaceId: string;
   sources: WorkspaceSourceItem[];
   defaultSourceId?: string;
+  existingArtifact?: StudioArtifact;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (artifact: any) => void;
@@ -26,10 +28,13 @@ export function QuizGeneratorModal({
   workspaceId,
   sources,
   defaultSourceId,
+  existingArtifact,
   isOpen,
   onClose,
   onSuccess,
 }: QuizGeneratorModalProps) {
+  const regenArtifact = existingArtifact?.type === 'quiz' ? existingArtifact : undefined;
+  const regenArtifactId = regenArtifact ? regenArtifact.artifactId || (regenArtifact as any)._id : undefined;
   const queryClient = useQueryClient();
   const [selectedSourceId, setSelectedSourceId] = useState<string>(
     defaultSourceId || sources[0]?.sourceId || ''
@@ -44,13 +49,15 @@ export function QuizGeneratorModal({
     if (isOpen) {
       if (defaultSourceId) setSelectedSourceId(defaultSourceId);
       else if (sources[0]?.sourceId) setSelectedSourceId(sources[0].sourceId);
-      setCustomTitle('');
-      setUserPrompt('');
-      setQuestionCount(10);
-      setDifficulty('medium');
+      setCustomTitle(regenArtifact?.title || '');
+      setUserPrompt(regenArtifact?.customPrompt || '');
+      const prevCount = Number(regenArtifact?.metadata?.questionCount);
+      setQuestionCount(prevCount > 0 ? prevCount : 10);
+      const prevDiff = regenArtifact?.metadata?.difficulty;
+      setDifficulty(prevDiff === 'easy' || prevDiff === 'medium' || prevDiff === 'hard' ? prevDiff : 'medium');
       setProcessingNotice(null);
     }
-  }, [isOpen, defaultSourceId, sources]);
+  }, [isOpen, defaultSourceId, regenArtifact, sources]);
 
   const { mutate: generateQuiz, isPending, error } = useGenerateQuiz();
 
@@ -65,6 +72,7 @@ export function QuizGeneratorModal({
       {
         workspaceId,
         sourceId: selectedSourceId || undefined,
+        artifactId: regenArtifactId,
         userPrompt: userPrompt.trim() || undefined,
         title: customTitle.trim() || undefined,
         questionCount,
@@ -132,6 +140,7 @@ export function QuizGeneratorModal({
             selectedSourceId={selectedSourceId}
             onSelect={setSelectedSourceId}
             accentColor="emerald"
+            disabled={isPending}
           />
 
           {/* Number of Questions Selector */}
@@ -150,8 +159,9 @@ export function QuizGeneratorModal({
                   <button
                     key={count}
                     type="button"
+                    disabled={isPending}
                     onClick={() => setQuestionCount(count)}
-                    className={`py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center ${
+                    className={`py-2 sm:py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition cursor-pointer flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'bg-emerald-50 border-emerald-400 text-emerald-900 shadow-xs ring-1 ring-emerald-200'
                         : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50/60'
@@ -177,8 +187,9 @@ export function QuizGeneratorModal({
                   <button
                     key={opt.value}
                     type="button"
+                    disabled={isPending}
                     onClick={() => setDifficulty(opt.value)}
-                    className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer ${
+                    className={`p-2.5 sm:p-3 rounded-xl sm:rounded-2xl border text-left transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       isSelected
                         ? 'border-2 border-[#1F7A5C] bg-white shadow-xs'
                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50'

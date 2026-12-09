@@ -21,6 +21,7 @@ export interface KnowledgeSourcesSectionProps {
   isLoadingSources: boolean;
   onSelectSourceMedia: (media: ActiveMediaState) => void;
   setShowAddModal: (show: boolean) => void;
+  isReadOnly?: boolean;
 }
 
 export function KnowledgeSourcesSection({
@@ -32,6 +33,7 @@ export function KnowledgeSourcesSection({
   isLoadingSources,
   onSelectSourceMedia,
   setShowAddModal,
+  isReadOnly = false,
 }: KnowledgeSourcesSectionProps) {
   const allSelected = sources.length > 0 && selectedSourceIds.length === sources.length;
 
@@ -214,13 +216,15 @@ export function KnowledgeSourcesSection({
             <p className="text-[11px] text-[#5C6169] leading-relaxed">
               Add YouTube videos, PDF documents, or web articles to ground this workspace.
             </p>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white mt-1 shadow-xs hover:shadow-md transition-all cursor-pointer"
-              style={{ background: colors.verified }}
-            >
-              <Plus size={13} /> Add First Source
-            </button>
+            {!isReadOnly && (
+              <button
+                onClick={() => setShowAddModal(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-white mt-1 shadow-xs hover:shadow-md transition-all cursor-pointer"
+                style={{ background: colors.verified }}
+              >
+                <Plus size={13} /> Add First Source
+              </button>
+            )}
           </div>
         )}
       </div>

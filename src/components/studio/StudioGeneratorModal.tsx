@@ -1,4 +1,4 @@
-import type { StudioArtifactType } from '../../modules/studio/dto/studioDto';
+import type { StudioArtifact, StudioArtifactType } from '../../modules/studio/dto/studioDto';
 import type { WorkspaceSourceItem } from '../../modules/workspace/dto/workspaceDto';
 import {
   StudyGuideGeneratorModal,
@@ -13,6 +13,7 @@ export interface StudioGeneratorModalProps {
   sources: WorkspaceSourceItem[];
   artifactType: StudioArtifactType;
   defaultSourceId?: string;
+  existingArtifact?: StudioArtifact;
   isOpen: boolean;
   onClose: () => void;
   onSuccess: (artifact: any) => void;
@@ -23,6 +24,7 @@ export default function StudioGeneratorModal({
   sources,
   artifactType,
   defaultSourceId,
+  existingArtifact,
   isOpen,
   onClose,
   onSuccess,
@@ -36,6 +38,7 @@ export default function StudioGeneratorModal({
           workspaceId={workspaceId}
           sources={sources}
           defaultSourceId={defaultSourceId}
+          existingArtifact={existingArtifact}
           isOpen={isOpen}
           onClose={onClose}
           onSuccess={onSuccess}
@@ -47,6 +50,7 @@ export default function StudioGeneratorModal({
           workspaceId={workspaceId}
           sources={sources}
           defaultSourceId={defaultSourceId}
+          existingArtifact={existingArtifact}
           isOpen={isOpen}
           onClose={onClose}
           onSuccess={onSuccess}
@@ -58,6 +62,7 @@ export default function StudioGeneratorModal({
           workspaceId={workspaceId}
           sources={sources}
           defaultSourceId={defaultSourceId}
+          existingArtifact={existingArtifact}
           isOpen={isOpen}
           onClose={onClose}
           onSuccess={onSuccess}
@@ -69,6 +74,7 @@ export default function StudioGeneratorModal({
           workspaceId={workspaceId}
           sources={sources}
           defaultSourceId={defaultSourceId}
+          existingArtifact={existingArtifact}
           isOpen={isOpen}
           onClose={onClose}
           onSuccess={onSuccess}
@@ -80,6 +86,7 @@ export default function StudioGeneratorModal({
           workspaceId={workspaceId}
           sources={sources}
           defaultSourceId={defaultSourceId}
+          existingArtifact={existingArtifact}
           isOpen={isOpen}
           onClose={onClose}
           onSuccess={onSuccess}

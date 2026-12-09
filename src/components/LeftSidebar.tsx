@@ -24,6 +24,7 @@ export interface LeftSidebarProps {
   onSelectStudioFeature?: (type: StudioArtifactType) => void;
   isOpen?: boolean;
   onClose?: () => void;
+  isReadOnly?: boolean;
 }
 
 export default function LeftSidebar({
@@ -40,6 +41,7 @@ export default function LeftSidebar({
   onSelectStudioFeature,
   isOpen = false,
   onClose,
+  isReadOnly = false,
 }: LeftSidebarProps) {
   return (
     <>
@@ -98,6 +100,7 @@ export default function LeftSidebar({
             }
           }}
           setShowAddModal={setShowAddModal}
+          isReadOnly={isReadOnly}
         />
 
         {/* 2. Bottom-Left: Studio Artifacts Features Section */}

@@ -80,6 +80,8 @@ export interface AudioDialogueTurn {
 export interface AudioOverviewData {
   episodeTitle: string;
   summary: string;
+  audioFormat?: string;
+  audioMood?: string;
   podcastType?: string;
   mood?: string;
   durationMinutesEstimate: number;
@@ -112,6 +114,7 @@ export interface StudioArtifact {
   sourceId?: string;
   type: StudioArtifactType;
   title: string;
+  customPrompt?: string | null;
   data: StudyGuideData | FlashcardDeckData | QuizData | MindMapData | AudioOverviewData | any;
   audioUrl?: string | null;
   audioStatus?: StudioAudioStatus;
@@ -151,14 +154,15 @@ export interface EnsureOutlineResponse {
 
 export interface AudioOverviewOptions {
   length?: 3 | 5 | number;
-  podcastType?: string;
-  mood?: string;
+  audioFormat?: string;
+  audioMood?: string;
   [key: string]: any;
 }
 
 export interface GenerateArtifactBasePayload {
   workspaceId: string;
   sourceId?: string;
+  artifactId?: string;
   userPrompt?: string;
   title?: string;
   options?: Record<string, any>;
